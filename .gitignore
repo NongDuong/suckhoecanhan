@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+health.db
+.env
+gemini_key.txt
+err.log
+out.log
+.claude/

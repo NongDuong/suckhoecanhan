@@ -1,0 +1,57 @@
+{# Partial: hiển thị kết quả phân tích AI. Cần biến: result, LEVEL_VI, LEVEL_COLOR #}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h6 class="text-muted">Mức rủi ro tổng thể</h6>
+        <div class="gauge text-{{ LEVEL_COLOR[result.overall_level] }}">
+          {{ LEVEL_VI[result.overall_level] }}
+        </div>
+        <div class="text-muted">Điểm: {{ result.overall_score }}/100</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card h-100"><div class="card-body">
+      <h6 class="text-muted mb-3"><i class="bi bi-activity"></i> Nguy cơ theo nhóm bệnh</h6>
+      {% for name, g in result.risk_groups.items() %}
+      <div class="mb-2">
+        <div class="d-flex justify-content-between small">
+          <span>{{ name }}</span>
+          <span class="text-{{ LEVEL_COLOR[g.level] }}">{{ LEVEL_VI[g.level] }} ({{ g.score }})</span>
+        </div>
+        <div class="risk-bar"><span class="bg-{{ LEVEL_COLOR[g.level] }}"
+             style="width: {{ g.score }}%"></span></div>
+      </div>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+
+<div class="card mt-3"><div class="card-body">
+  <h6 class="text-muted mb-3"><i class="bi bi-list-check"></i> Phân loại chỉ số</h6>
+  <div class="d-flex flex-wrap gap-2">
+    {% for name, c in result.classifications.items() %}
+      <span class="badge badge-soft-{{ LEVEL_COLOR[c[1]] }} p-2">
+        {{ name }}: {{ c[2] }} — {{ c[0] }}</span>
+    {% endfor %}
+  </div>
+</div></div>
+
+<div class="card mt-3"><div class="card-body">
+  <h6 class="text-muted mb-3"><i class="bi bi-exclamation-triangle"></i>
+    Cảnh báo & khuyến nghị ({{ result.alerts|length }})</h6>
+  {% if result.alerts %}
+    {% for a in result.alerts %}
+    <div class="alert alert-{{ LEVEL_COLOR[a.severity] }} mb-2">
+      <b>[{{ a.category }}]</b> {{ a.message }}<br>
+      <i class="bi bi-arrow-right-circle"></i> <em>{{ a.recommendation }}</em>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-success mb-0">
+      <i class="bi bi-check-circle"></i> Các chỉ số trong ngưỡng bình thường. Tiếp tục duy trì lối sống lành mạnh.</div>
+  {% endif %}
+</div></div>
+<p class="text-muted small mt-2"><i class="bi bi-info-circle"></i>
+  Kết quả phân tích mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.</p>

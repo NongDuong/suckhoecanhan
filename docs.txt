@@ -1,0 +1,242 @@
+================================================================================
+  ĐỒ ÁN: HỆ THỐNG QUẢN LÝ HỒ SƠ SỨC KHỎE CÁ NHÂN
+  TÍCH HỢP AI PHÂN TÍCH VÀ CẢNH BÁO RỦI RO SỨC KHỎE
+  (Personal Health Record System with AI Risk Analysis - PHR-AI)
+================================================================================
+
+Phiên bản : 1.0 (bản DEMO bảo vệ đồ án)
+Ngôn ngữ   : Python 3.10
+Công nghệ  : Flask + SQLAlchemy + SQLite + Bootstrap 5 + Chart.js
+Đóng gói   : Virtual Environment (venv)
+
+--------------------------------------------------------------------------------
+1. TỔNG QUAN & MỤC TIÊU ĐỀ TÀI
+--------------------------------------------------------------------------------
+Bài toán:
+  Người dân hiện nay khó theo dõi liên tục các chỉ số sức khỏe (huyết áp,
+  đường huyết, cân nặng, nhịp tim...). Dữ liệu rời rạc, không được phân tích
+  để phát hiện sớm rủi ro bệnh mạn tính (tăng huyết áp, tiểu đường, tim mạch).
+
+Mục tiêu hệ thống:
+  - Số hóa và lưu trữ tập trung hồ sơ sức khỏe cá nhân (PHR).
+  - Cho phép người dùng tự ghi nhận các chỉ số sinh tồn theo thời gian.
+  - Tích hợp "AI Engine" phân tích chỉ số -> tính điểm rủi ro -> cảnh báo
+    và đưa khuyến nghị có thể giải thích được (explainable).
+  - Trực quan hóa xu hướng sức khỏe bằng biểu đồ.
+  - Phân quyền Bệnh nhân / Bác sĩ để theo dõi và quản lý.
+
+Vì sao chọn AI dạng "luật + chấm điểm" (rule-based + scoring) cho bản demo:
+  - Dựa trên ngưỡng y khoa chuẩn (WHO, ADA, AHA) => kết quả tin cậy, nhất quán.
+  - GIẢI THÍCH ĐƯỢC (explainable AI): mỗi cảnh báo nêu rõ lý do, ngưỡng vi phạm.
+  - Chạy offline 100%, không phụ thuộc mạng/API => an toàn khi demo trước hội đồng.
+  - Kiến trúc tách lớp (ai_engine.py) cho phép thay/ghép mô hình ML hoặc gọi
+    LLM (Claude API) để sinh diễn giải ngôn ngữ tự nhiên về sau mà không sửa core.
+
+--------------------------------------------------------------------------------
+2. TÁC NHÂN (ACTORS) & PHÂN QUYỀN
+--------------------------------------------------------------------------------
+  (1) Bệnh nhân (patient):
+      - Đăng ký / đăng nhập, quản lý hồ sơ cá nhân.
+      - Nhập, sửa, xóa các bản ghi chỉ số sức khỏe.
+      - Xem dashboard, biểu đồ xu hướng, kết quả phân tích AI & cảnh báo.
+  (2) Bác sĩ / Quản trị (doctor):
+      - Xem danh sách bệnh nhân.
+      - Xem hồ sơ, chỉ số và kết quả phân tích rủi ro của từng bệnh nhân.
+
+--------------------------------------------------------------------------------
+3. DANH SÁCH CHỨC NĂNG (FEATURES)
+--------------------------------------------------------------------------------
+  F1. Quản lý tài khoản & xác thực
+      - Đăng ký, đăng nhập, đăng xuất (mật khẩu băm - werkzeug hash).
+      - Phân quyền theo vai trò (patient / doctor).
+
+  F2. Quản lý hồ sơ sức khỏe cá nhân
+      - Thông tin: họ tên, ngày sinh, giới tính, nhóm máu, chiều cao.
+      - Tiền sử: bệnh nền, dị ứng, thuốc đang dùng, thói quen (hút thuốc...).
+
+  F3. Quản lý bản ghi chỉ số sinh tồn (Health Records) - CRUD
+      - Cân nặng, chiều cao -> BMI tự tính.
+      - Huyết áp tâm thu / tâm trương (systolic/diastolic).
+      - Nhịp tim, đường huyết, cholesterol toàn phần.
+      - Nhiệt độ, SpO2, ghi chú. Mỗi bản ghi gắn mốc thời gian.
+
+  F4. AI phân tích & cảnh báo rủi ro (CHỨC NĂNG TRỌNG TÂM)
+      - Phân loại từng chỉ số theo ngưỡng y khoa.
+      - Tính điểm rủi ro cho 3 nhóm bệnh: Tim mạch, Tiểu đường, Tăng huyết áp.
+      - Sinh cảnh báo theo 4 mức: BÌNH THƯỜNG / THẤP / TRUNG BÌNH / CAO.
+      - Đưa khuyến nghị hành động cụ thể cho từng cảnh báo.
+      - Lưu lịch sử đánh giá rủi ro (risk_assessments).
+      - CHẨN ĐOÁN NÂNG CAO bằng LLM: tích hợp Google Gemini 2.5 Flash Lite
+        sinh nhận định sơ bộ bằng ngôn ngữ tự nhiên (app/gemini.py). Nếu chưa
+        cấu hình API key hoặc mất mạng -> tự fallback về engine luật (offline).
+
+  F5. Dashboard & trực quan hóa
+      - Thẻ tổng quan: chỉ số mới nhất, mức rủi ro hiện tại.
+      - Biểu đồ xu hướng (huyết áp, đường huyết, cân nặng/BMI) theo thời gian.
+
+  F6. Quản lý & theo dõi bệnh nhân (phía bác sĩ)
+      - Danh sách bệnh nhân + xem chi tiết hồ sơ và phân tích.
+      - THÊM / SỬA / XÓA bệnh nhân (CRUD tài khoản + hồ sơ sức khỏe).
+      - Gọi chẩn đoán Gemini trên từng bản ghi của bệnh nhân.
+
+--------------------------------------------------------------------------------
+4. KIẾN TRÚC HỆ THỐNG
+--------------------------------------------------------------------------------
+  Mô hình 3 lớp (MVC-like) trên nền Flask:
+
+    [ Trình duyệt ]  <--HTTP-->  [ Flask App ]
+         |                            |
+     Templates (Jinja2)         Routes / Blueprints (Controller)
+     Bootstrap + Chart.js            |
+                                 Models (SQLAlchemy ORM)  --->  SQLite DB
+                                     |
+                                 AI Engine (ai_engine.py)  <- lớp phân tích
+
+  Luồng phân tích AI:
+    Bản ghi chỉ số --> AI Engine: phân loại ngưỡng --> tính risk score
+       --> sinh cảnh báo + khuyến nghị --> lưu DB + hiển thị dashboard.
+
+  Cây thư mục:
+    suckhoecanhan/
+    |- docs.txt              (tài liệu này)
+    |- README.md             (hướng dẫn cài đặt & chạy)
+    |- requirements.txt      (thư viện)
+    |- run.py                (điểm khởi chạy)
+    |- seed_data.py          (tạo dữ liệu mẫu để demo)
+    |- setup.bat             (tạo venv + cài đặt tự động trên Windows)
+    \- app/
+       |- __init__.py        (khởi tạo app, db)
+       |- config.py          (cấu hình)
+       |- models.py          (định nghĩa bảng - DB schema)
+       |- ai_engine.py       (engine phân tích & cảnh báo)
+       |- auth.py            (blueprint đăng nhập/đăng ký)
+       |- routes.py          (blueprint nghiệp vụ chính)
+       |- templates/         (giao diện HTML)
+       \- static/            (CSS, JS)
+
+--------------------------------------------------------------------------------
+5. THIẾT KẾ CƠ SỞ DỮ LIỆU (DATABASE SCHEMA)
+--------------------------------------------------------------------------------
+  Hệ quản trị: SQLite (file health.db) - nhẹ, không cần cài server, hợp demo.
+  ORM: SQLAlchemy.
+
+  Bảng (5 bảng chính):
+
+  (1) users  -- tài khoản
+      id            INTEGER  PK
+      username      TEXT     UNIQUE, NOT NULL
+      password_hash TEXT     NOT NULL
+      role          TEXT     ('patient' | 'doctor')
+      full_name     TEXT
+      email         TEXT
+      created_at    DATETIME
+
+  (2) health_profiles  -- hồ sơ sức khỏe (1-1 với users)
+      id              INTEGER PK
+      user_id         INTEGER FK -> users.id (UNIQUE)
+      date_of_birth   DATE
+      gender          TEXT   ('male' | 'female' | 'other')
+      blood_type      TEXT
+      height_cm       REAL
+      chronic_diseases TEXT  (bệnh nền)
+      allergies       TEXT
+      medications     TEXT
+      is_smoker       BOOLEAN
+      family_history  TEXT   (tiền sử gia đình)
+
+  (3) health_records  -- bản ghi chỉ số sinh tồn (1-n với users)
+      id            INTEGER PK
+      user_id       INTEGER FK -> users.id
+      recorded_at   DATETIME
+      weight_kg     REAL
+      height_cm     REAL
+      systolic      INTEGER  (huyết áp tâm thu mmHg)
+      diastolic     INTEGER  (huyết áp tâm trương mmHg)
+      heart_rate    INTEGER  (nhịp/phút)
+      glucose       REAL     (đường huyết mg/dL)
+      cholesterol   REAL     (mg/dL)
+      temperature   REAL     (do C)
+      spo2          INTEGER  (%)
+      note          TEXT
+
+  (4) risk_assessments  -- kết quả đánh giá rủi ro (gắn 1 health_record)
+      id            INTEGER PK
+      user_id       INTEGER FK -> users.id
+      record_id     INTEGER FK -> health_records.id
+      created_at    DATETIME
+      overall_level TEXT    (normal|low|medium|high)
+      overall_score INTEGER (0-100)
+      details_json  TEXT    (JSON: điểm từng nhóm bệnh + phân loại chỉ số)
+
+  (5) alerts  -- cảnh báo sinh ra từ đánh giá (1-n với risk_assessment)
+      id              INTEGER PK
+      assessment_id   INTEGER FK -> risk_assessments.id
+      category        TEXT   (vd: 'Huyết áp', 'Đường huyết', 'BMI', 'Tim mạch')
+      severity        TEXT   (low | medium | high)
+      message         TEXT   (mô tả cảnh báo, có lý do/ngưỡng)
+      recommendation  TEXT   (khuyến nghị hành động)
+
+  Quan hệ:
+      users 1---1 health_profiles
+      users 1---n health_records
+      users 1---n risk_assessments
+      health_records 1---1 risk_assessments
+      risk_assessments 1---n alerts
+
+--------------------------------------------------------------------------------
+6. NGƯỠNG Y KHOA & LOGIC AI ENGINE
+--------------------------------------------------------------------------------
+  BMI = cân nặng(kg) / (chiều cao(m))^2
+      < 18.5            : Thiếu cân
+      18.5 - 24.9       : Bình thường
+      25.0 - 29.9       : Thừa cân
+      >= 30             : Béo phì
+
+  Huyết áp (mmHg, theo AHA):
+      < 120 và < 80     : Bình thường
+      120-129 và <80    : Hơi cao (Elevated)
+      130-139 hoặc 80-89: Tăng HA độ 1
+      >=140 hoặc >=90   : Tăng HA độ 2
+      >=180 hoặc >=120  : Cơn tăng HA cấp (nguy hiểm)
+
+  Đường huyết lúc đói (mg/dL, theo ADA):
+      < 100             : Bình thường
+      100 - 125         : Tiền tiểu đường
+      >= 126            : Tiểu đường
+
+  Cholesterol toàn phần (mg/dL):
+      < 200 tốt | 200-239 ranh giới | >= 240 cao
+
+  Nhịp tim: bình thường 60-100; <60 chậm; >100 nhanh
+  SpO2:     >=95 bình thường; 90-94 thấp; <90 nguy hiểm
+  Nhiệt độ: >=38 do C sốt
+
+  Cách tính điểm rủi ro (0-100) cho từng nhóm bệnh:
+    - Mỗi chỉ số bất thường cộng điểm theo mức độ lệch ngưỡng.
+    - Cộng thêm yếu tố nguy cơ từ hồ sơ (hút thuốc, tuổi, bệnh nền).
+    - Quy đổi tổng điểm -> mức: 0-24 normal, 25-49 low, 50-74 medium, 75-100 high.
+    - overall = mức cao nhất trong các nhóm.
+
+--------------------------------------------------------------------------------
+7. HƯỚNG DẪN CHẠY (xem chi tiết trong README.md)
+--------------------------------------------------------------------------------
+  Windows:
+      setup.bat            (tạo venv + cài thư viện + seed dữ liệu)
+      venv\Scripts\activate
+      python run.py
+  Mở trình duyệt: http://127.0.0.1:5000
+
+  Tài khoản demo (tạo sẵn bởi seed_data.py):
+      Bệnh nhân : benhnhan  / 123456
+      Bác sĩ    : bacsi     / 123456
+
+--------------------------------------------------------------------------------
+8. HƯỚNG PHÁT TRIỂN MỞ RỘNG
+--------------------------------------------------------------------------------
+  - Ghép mô hình Machine Learning (logistic regression / gradient boosting)
+    huấn luyện trên bộ dữ liệu y tế để dự báo rủi ro thay cho rule-based.
+  - Gọi LLM (Claude API) sinh diễn giải ngôn ngữ tự nhiên & tư vấn cá nhân hóa.
+  - Nhắc lịch uống thuốc / tái khám, thông báo qua email.
+  - Kết nối thiết bị đeo (smartwatch) đồng bộ chỉ số tự động.
+  - Triển khai PostgreSQL + Docker khi lên production.
+================================================================================

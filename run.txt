@@ -1,0 +1,212 @@
+================================================================================
+  HƯỚNG DẪN CHẠY HỆ THỐNG PHR-AI TRÊN MÁY MỚI (CHI TIẾT)
+  Hệ thống quản lý hồ sơ sức khỏe cá nhân tích hợp AI
+================================================================================
+
+Tài liệu này hướng dẫn từng bước, từ lúc copy code sang máy mới cho tới khi
+mở được trang web trên trình duyệt. Làm tuần tự từ trên xuống.
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 0. YÊU CẦU & CHUẨN BỊ
+////////////////////////////////////////////////////////////////////////////
+
+(1) Máy tính Windows (hướng dẫn này cho Windows; cuối file có phần Linux/macOS).
+
+(2) Có KẾT NỐI INTERNET khi chạy, vì:
+    - Giao diện dùng Bootstrap & Chart.js tải từ Internet (CDN).
+    - Chức năng "Chẩn đoán bằng AI" gọi Google Gemini qua mạng.
+    (Phần phân tích & cảnh báo bằng engine luật thì chạy được offline.)
+
+(3) Cài Python 3.10 trở lên:
+    - Tải tại: https://www.python.org/downloads/
+    - QUAN TRỌNG: khi cài, TÍCH vào ô "Add Python to PATH" rồi mới bấm Install.
+    - Kiểm tra sau khi cài: mở PowerShell, gõ:
+          python --version
+      Phải hiện ví dụ:  Python 3.10.9  (hoặc cao hơn).
+
+(4) Chép toàn bộ thư mục dự án (suckhoecanhan) sang máy mới.
+    LƯU Ý: KHÔNG cần chép thư mục "venv" (môi trường ảo). Nếu có chép theo
+    thì nên XÓA thư mục venv cũ đi, vì venv gắn với đường dẫn máy cũ -> sẽ lỗi.
+    Ta sẽ tạo venv mới ở Phần 1.
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 1. CÀI ĐẶT (CHỈ LÀM 1 LẦN TRÊN MỖI MÁY)
+////////////////////////////////////////////////////////////////////////////
+
+>>> CÁCH NHANH NHẤT (khuyên dùng): chạy file setup.bat
+
+  Bước 1: Mở thư mục dự án trong File Explorer (ví dụ D:\suckhoecanhan).
+  Bước 2: Bấm đúp vào file "setup.bat".
+          (Nếu Windows cảnh báo, chọn "More info" -> "Run anyway".)
+  Bước 3: Chờ cửa sổ đen chạy xong. Nó sẽ tự động:
+            - Tạo môi trường ảo venv
+            - Cài các thư viện (Flask, SQLAlchemy, requests...)
+            - Tạo dữ liệu mẫu (database health.db + tài khoản demo)
+          Khi thấy dòng "HOAN TAT!" là xong.
+
+
+>>> CÁCH THỦ CÔNG (nếu setup.bat không chạy): gõ từng lệnh trong PowerShell
+
+  Bước 1: Mở PowerShell ĐÚNG trong thư mục dự án.
+          - Cách dễ: mở thư mục dự án trong File Explorer, gõ "powershell"
+            vào thanh địa chỉ rồi Enter. (hoặc Shift + chuột phải -> Open
+            PowerShell window here)
+
+  Bước 2: Tạo môi trường ảo (venv):
+          python -m venv venv
+
+  Bước 3: Cài thư viện (KHÔNG cần kích hoạt venv, gọi thẳng python trong venv):
+          .\venv\Scripts\python.exe -m pip install --upgrade pip
+          .\venv\Scripts\python.exe -m pip install -r requirements.txt
+
+  Bước 4: Tạo dữ liệu mẫu (database + tài khoản demo):
+          .\venv\Scripts\python.exe seed_data.py
+          -> phải thấy: "Da tao du lieu mau thanh cong."
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 2. CHẠY ỨNG DỤNG
+////////////////////////////////////////////////////////////////////////////
+
+>>> CÁCH NHANH NHẤT: bấm đúp file "start.bat"
+    - Nó tự chạy server VÀ tự mở trình duyệt tới trang web.
+    - GIỮ cửa sổ đen đó MỞ trong suốt thời gian dùng (đóng = tắt web).
+
+
+>>> CÁCH THỦ CÔNG: trong PowerShell (đang ở thư mục dự án), gõ:
+
+          .\venv\Scripts\python.exe run.py
+
+    Khi thấy các dòng sau là server đã chạy THÀNH CÔNG:
+
+          * Running on http://127.0.0.1:5000
+          Press CTRL+C to quit
+
+    >>> GIỮ NGUYÊN cửa sổ này (đừng đóng). Đóng cửa sổ = tắt server.
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 3. MỞ TRÌNH DUYỆT
+////////////////////////////////////////////////////////////////////////////
+
+  Khi server đang chạy (xem Phần 2), mở trình duyệt (Chrome/Edge/Firefox)
+  và gõ vào thanh địa chỉ:
+
+          http://127.0.0.1:5000
+
+  (hoặc http://localhost:5000 cũng được)
+
+  Sẽ hiện trang ĐĂNG NHẬP. Tài khoản có sẵn để demo:
+
+      +-----------+------------+----------+
+      | Vai trò   | Tài khoản  | Mật khẩu |
+      +-----------+------------+----------+
+      | Bệnh nhân | benhnhan   | 123456   |
+      | Bác sĩ    | bacsi      | 123456   |
+      +-----------+------------+----------+
+
+  - Đăng nhập "benhnhan" để xem dashboard, 6 bản ghi mẫu, biểu đồ xu hướng,
+    phân tích AI và bấm "Chẩn đoán bằng AI" (Gemini).
+  - Đăng nhập "bacsi" để xem danh sách bệnh nhân, thêm/sửa/xóa bệnh nhân.
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 4. CHỨC NĂNG CHẨN ĐOÁN AI (GEMINI) - TÙY CHỌN
+////////////////////////////////////////////////////////////////////////////
+
+  - API key Gemini đã được gắn sẵn trong file: app\config.py
+    => Bấm "Chẩn đoán bằng AI" là chạy ngay (cần có Internet).
+
+  - Nếu key hết hạn / muốn dùng key khác:
+      Cách A: Sửa trực tiếp trong app\config.py, dòng:
+              GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "DAN_KEY_O_DAY")
+      Cách B: Đặt biến môi trường trước khi chạy (PowerShell):
+              $env:GEMINI_API_KEY = "key_moi_cua_ban"
+              .\venv\Scripts\python.exe run.py
+
+  - Lấy key miễn phí tại: https://aistudio.google.com/app/apikey
+
+  - Nếu KHÔNG có key / mất mạng: app vẫn chạy bình thường, nút chẩn đoán sẽ
+    báo chưa cấu hình, nhưng phần phân tích & cảnh báo bằng engine luật vẫn đủ.
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 5. DỪNG / CHẠY LẠI
+////////////////////////////////////////////////////////////////////////////
+
+  - DỪNG server: tại cửa sổ đang chạy, bấm CTRL + C (hoặc đóng cửa sổ).
+  - CHẠY LẠI (đã cài đặt rồi): chỉ cần làm lại Phần 2 (bấm start.bat hoặc
+    gõ  .\venv\Scripts\python.exe run.py ). KHÔNG cần cài lại từ đầu.
+  - RESET dữ liệu về ban đầu (xóa hết dữ liệu đã nhập, tạo lại tài khoản mẫu):
+          .\venv\Scripts\python.exe seed_data.py
+    (Lưu ý: lệnh này XÓA SẠCH database cũ rồi tạo mới.)
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 6. XỬ LÝ LỖI THƯỜNG GẶP
+////////////////////////////////////////////////////////////////////////////
+
+[Lỗi 1] Gõ "python run.py" báo: ModuleNotFoundError: No module named 'flask'
+  => Bạn đang chạy bằng Python TOÀN CỤC (chưa cài Flask), KHÔNG phải python
+     của venv. Sửa: chạy đúng lệnh:
+          .\venv\Scripts\python.exe run.py
+     (Hoặc đã làm Phần 1 chưa? Phải cài đặt trước.)
+
+[Lỗi 2] Mở trình duyệt thấy TRẮNG / "không thể truy cập trang này".
+  => Server CHƯA chạy hoặc đã bị tắt. Phải chạy server (Phần 2) và GIỮ cửa sổ
+     đó mở, ĐỒNG THỜI mới mở trình duyệt. Kiểm tra cửa sổ có dòng
+     "Running on http://127.0.0.1:5000" không.
+
+[Lỗi 3] 'python' không được nhận diện là lệnh (not recognized).
+  => Chưa cài Python hoặc chưa "Add Python to PATH". Cài lại Python (Phần 0),
+     nhớ tích ô Add to PATH. Có thể thử lệnh  py --version  thay cho python.
+
+[Lỗi 4] Lỗi khi chạy "activate" trong PowerShell (running scripts is disabled).
+  => KHÔNG cần activate. Cứ gọi thẳng:  .\venv\Scripts\python.exe run.py
+     (Nếu vẫn muốn activate: mở PowerShell quyền Admin, chạy:
+        Set-ExecutionPolicy -Scope CurrentUser RemoteSigned  rồi thử lại.)
+
+[Lỗi 5] Cổng 5000 đã bị dùng (Address already in use).
+  => Có một server cũ còn chạy. Đóng nó (CTRL+C ở cửa sổ cũ), hoặc đổi cổng:
+     mở file run.py, sửa port=5000 thành port=5001, rồi mở
+     http://127.0.0.1:5001
+
+[Lỗi 6] Giao diện hiện ra nhưng XẤU / không có màu, không có biểu đồ.
+  => Máy không có Internet nên không tải được Bootstrap/Chart.js (CDN).
+     Kết nối mạng rồi tải lại trang (Ctrl + F5).
+
+[Lỗi 7] Biểu đồ xu hướng chỉ hiện 1 chấm, không thành đường.
+  => Tài khoản đó mới có 1 bản ghi. Đường cần >= 2 bản ghi. Nhập thêm bản ghi
+     hoặc đăng nhập "benhnhan" (đã có 6 bản ghi mẫu).
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 7. TÓM TẮT NHANH (CHEAT SHEET)
+////////////////////////////////////////////////////////////////////////////
+
+  Lần đầu trên máy mới:
+      1) Cài Python (tích Add to PATH)
+      2) Bấm đúp  setup.bat
+      3) Bấm đúp  start.bat
+      4) Trình duyệt mở http://127.0.0.1:5000 -> đăng nhập benhnhan/123456
+
+  Những lần sau:
+      - Bấm đúp  start.bat   (xong, đợi trình duyệt mở)
+
+
+////////////////////////////////////////////////////////////////////////////
+  PHẦN 8. CHẠY TRÊN LINUX / macOS (THAM KHẢO)
+////////////////////////////////////////////////////////////////////////////
+
+      python3 -m venv venv
+      source venv/bin/activate
+      pip install -r requirements.txt
+      python seed_data.py
+      python run.py
+  -> Mở trình duyệt: http://127.0.0.1:5000
+
+================================================================================
+  Hết. Mọi thắc mắc kỹ thuật xem thêm README.md và docs.txt.
+================================================================================

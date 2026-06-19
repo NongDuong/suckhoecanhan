@@ -1,0 +1,3 @@
+Huong dan: doi ten file nay thanh  gemini_key.txt  va dan API key Gemini cua ban vao (1 dong duy nhat).
+Lay key mien phi tai: https://aistudio.google.com/app/apikey
+File gemini_key.txt da duoc .gitignore bo qua nen se KHONG bi day len GitHub.

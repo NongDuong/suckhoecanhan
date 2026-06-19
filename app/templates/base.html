@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}PHR-AI{% endblock %} | Hồ sơ sức khỏe cá nhân</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-gradient-primary shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="{{ url_for('main.dashboard') }}">
+      <i class="bi bi-heart-pulse-fill"></i> PHR-AI
+    </a>
+    {% if session.user_id %}
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav main-menu me-auto ms-lg-4">
+        {% set ep = request.endpoint %}
+        {% if session.role == 'doctor' %}
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep and ep.startswith('main.patient') }}" href="{{ url_for('main.patients') }}"><i class="bi bi-people-fill"></i> Bệnh nhân</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='main.dashboard' }}" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2"></i> Tổng quan</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep in ['main.records','main.record_detail'] }}" href="{{ url_for('main.records') }}"><i class="bi bi-clipboard2-pulse-fill"></i> Chỉ số</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='main.record_new' }}" href="{{ url_for('main.record_new') }}"><i class="bi bi-plus-circle-fill"></i> Nhập mới</a></li>
+          <li class="nav-item"><a class="nav-link {{ 'active' if ep=='main.profile' }}" href="{{ url_for('main.profile') }}"><i class="bi bi-person-vcard-fill"></i> Hồ sơ</a></li>
+        {% endif %}
+      </ul>
+      <span class="navbar-text user-chip me-3">
+        <i class="bi bi-person-circle"></i> <b>{{ session.full_name }}</b>
+        <span class="badge bg-light text-primary ms-1">{{ 'Bác sĩ' if session.role=='doctor' else 'Bệnh nhân' }}</span>
+      </span>
+      <a class="btn btn-sm btn-light fw-semibold" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container my-4">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show">{{ msg }}
+        <button class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+
+<footer class="text-center text-muted py-3 small">
+  Đồ án &middot; Hệ thống quản lý hồ sơ sức khỏe cá nhân tích hợp AI &middot; 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

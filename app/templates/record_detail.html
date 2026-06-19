@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Chi tiết bản ghi{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Chi tiết & phân tích AI</h4>
+  <a href="{{ url_for('main.records') if session.role!='doctor' else url_for('main.patient_detail', uid=owner.id) }}"
+     class="btn btn-light"><i class="bi bi-arrow-left"></i> Quay lại</a>
+</div>
+
+<div class="card mb-3"><div class="card-body">
+  <div class="row">
+    <div class="col-md-6">
+      <p class="mb-1 text-muted">Người dùng: <b>{{ owner.full_name or owner.username }}</b></p>
+      <p class="mb-1 text-muted">Thời gian: {{ rec.recorded_at.strftime('%H:%M %d/%m/%Y') }}</p>
+    </div>
+  </div>
+  <hr>
+  <div class="row g-2 small">
+    <div class="col-6 col-md-3">Cân nặng: <b>{{ rec.weight_kg or '—' }}</b> kg</div>
+    <div class="col-6 col-md-3">Chiều cao: <b>{{ rec.height_cm or '—' }}</b> cm</div>
+    <div class="col-6 col-md-3">BMI: <b>{{ rec.bmi or '—' }}</b></div>
+    <div class="col-6 col-md-3">Huyết áp: <b>{{ rec.systolic }}/{{ rec.diastolic }}</b></div>
+    <div class="col-6 col-md-3">Đường huyết: <b>{{ rec.glucose or '—' }}</b> mg/dL</div>
+    <div class="col-6 col-md-3">Cholesterol: <b>{{ rec.cholesterol or '—' }}</b></div>
+    <div class="col-6 col-md-3">Nhịp tim: <b>{{ rec.heart_rate or '—' }}</b></div>
+    <div class="col-6 col-md-3">SpO2: <b>{{ rec.spo2 or '—' }}</b> %</div>
+    <div class="col-6 col-md-3">Nhiệt độ: <b>{{ rec.temperature or '—' }}</b> °C</div>
+  </div>
+  {% if rec.note %}<hr><p class="mb-0 small">Ghi chú: {{ rec.note }}</p>{% endif %}
+</div></div>
+
+{% include "_analysis.html" %}
+
+<!-- ===== CHẨN ĐOÁN BẰNG GEMINI 2.5 FLASH LITE ===== -->
+<div class="card mt-3 border-primary"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="mb-0 text-primary"><i class="bi bi-stars"></i> Chẩn đoán bằng AI (Google Gemini 2.5 Flash Lite)</h6>
+    <form method="post" action="{{ url_for('main.record_diagnose', rid=rec.id) }}">
+      <button class="btn btn-primary btn-sm">
+        <i class="bi bi-magic"></i> {{ 'Chẩn đoán lại' if diagnosis else 'Chẩn đoán bằng AI' }}</button>
+    </form>
+  </div>
+  {% if not gemini_ready %}
+    <div class="alert alert-warning mb-0 small">
+      <i class="bi bi-exclamation-triangle"></i> Chưa cấu hình <code>GEMINI_API_KEY</code>.
+      Hệ thống vẫn phân tích bằng engine luật ở trên. Đặt API key để bật chẩn đoán bằng Gemini.
+    </div>
+  {% endif %}
+  {% if diagnosis %}
+    <div class="alert alert-{{ 'success' if diagnosis.ok else 'secondary' }}">
+      {% if diagnosis.ok %}<span class="badge bg-primary mb-2"><i class="bi bi-stars"></i> Gemini</span>{% endif %}
+      <div style="white-space: pre-wrap;">{{ diagnosis.text }}</div>
+    </div>
+  {% elif gemini_ready %}
+    <p class="text-muted small mb-0">Nhấn "Chẩn đoán bằng AI" để Gemini phân tích ca bệnh này.</p>
+  {% endif %}
+</div></div>
+{% endblock %}

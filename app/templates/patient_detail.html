@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ bệnh nhân{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0"><i class="bi bi-person-vcard"></i> {{ pt.full_name or pt.username }}</h4>
+  <div>
+    <a href="{{ url_for('main.patient_edit', uid=pt.id) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Sửa</a>
+    <a href="{{ url_for('main.patients') }}" class="btn btn-light"><i class="bi bi-arrow-left"></i> Danh sách</a>
+  </div>
+</div>
+
+<div class="card mb-3"><div class="card-body">
+  <div class="row small">
+    {% set p = pt.profile %}
+    <div class="col-md-3">Tuổi: <b>{{ p.age if p and p.age else '—' }}</b></div>
+    <div class="col-md-3">Giới tính: <b>{{ p.gender if p else '—' }}</b></div>
+    <div class="col-md-3">Nhóm máu: <b>{{ p.blood_type if p and p.blood_type else '—' }}</b></div>
+    <div class="col-md-3">Hút thuốc: <b>{{ 'Có' if p and p.is_smoker else 'Không' }}</b></div>
+    <div class="col-md-12 mt-2">Bệnh nền: <b>{{ p.chronic_diseases if p and p.chronic_diseases else '—' }}</b></div>
+  </div>
+</div></div>
+
+{% if result %}
+  <h5 class="fw-bold mb-3"><i class="bi bi-robot"></i> Phân tích AI (bản ghi mới nhất {{ latest.recorded_at.strftime('%d/%m/%Y') }})</h5>
+  {% include "_analysis.html" %}
+{% else %}
+  <div class="alert alert-info">Bệnh nhân chưa có bản ghi chỉ số.</div>
+{% endif %}
+
+<h6 class="fw-bold mt-4">Lịch sử bản ghi</h6>
+<div class="card"><div class="card-body p-0"><div class="table-responsive">
+<table class="table table-hover mb-0">
+  <thead><tr><th>Thời gian</th><th>Huyết áp</th><th>Đường huyết</th><th>BMI</th><th></th></tr></thead>
+  <tbody>
+  {% for r in records %}
+    <tr>
+      <td>{{ r.recorded_at.strftime('%H:%M %d/%m/%Y') }}</td>
+      <td>{{ r.systolic }}/{{ r.diastolic }}</td>
+      <td>{{ r.glucose or '—' }}</td>
+      <td>{{ r.bmi or '—' }}</td>
+      <td class="text-end"><a href="{{ url_for('main.record_detail', rid=r.id) }}"
+          class="btn btn-sm btn-outline-primary">Chi tiết</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div></div>
+{% endblock %}

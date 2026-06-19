@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Xin chào, {{ user.full_name or user.username }}</h4>
+  <a href="{{ url_for('main.record_new') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle"></i> Nhập chỉ số mới</a>
+</div>
+
+{% if not latest %}
+  <div class="card"><div class="card-body text-center py-5">
+    <i class="bi bi-clipboard2-pulse display-4 text-muted"></i>
+    <p class="mt-3">Chưa có dữ liệu. Hãy nhập bản ghi chỉ số đầu tiên để hệ thống phân tích.</p>
+    <a href="{{ url_for('main.record_new') }}" class="btn btn-primary">Nhập ngay</a>
+  </div></div>
+{% else %}
+
+<!-- thẻ chỉ số mới nhất -->
+<div class="row g-3 mb-3">
+  {% set cards = [
+     ('Huyết áp', (latest.systolic|string)+'/'+(latest.diastolic|string), 'mmHg', 'bi-heart-pulse', '#dc3545'),
+     ('Đường huyết', latest.glucose, 'mg/dL', 'bi-droplet', '#0d6efd'),
+     ('BMI', latest.bmi, '', 'bi-person-arms-up', '#198754'),
+     ('Nhịp tim', latest.heart_rate, 'l/p', 'bi-activity', '#fd7e14'),
+     ('SpO2', latest.spo2, '%', 'bi-lungs', '#6610f2')
+  ] %}
+  {% for label, val, unit, icon, color in cards %}
+  <div class="col-6 col-md">
+    <div class="card stat-card h-100"><div class="card-body">
+      <div class="metric-icon mb-2" style="background:{{ color }}"><i class="bi {{ icon }}"></i></div>
+      <div class="text-muted small">{{ label }}</div>
+      <div class="h4 mb-0">{{ val if val is not none else '—' }} <small class="text-muted">{{ unit }}</small></div>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="text-muted small">Bản ghi mới nhất: {{ latest.recorded_at.strftime('%H:%M %d/%m/%Y') }}
+  &middot; <a href="{{ url_for('main.record_detail', rid=latest.id) }}">Xem chi tiết</a></p>
+
+<!-- kết quả AI -->
+<h5 class="fw-bold mt-4 mb-3"><i class="bi bi-robot"></i> Phân tích AI & cảnh báo rủi ro</h5>
+{% include "_analysis.html" %}
+
+<!-- biểu đồ xu hướng -->
+<h5 class="fw-bold mt-4 mb-2"><i class="bi bi-graph-up"></i> Biểu đồ xu hướng</h5>
+{% if chart.labels|length < 2 %}
+<div class="alert alert-info py-2 small">
+  <i class="bi bi-info-circle"></i> Cần ít nhất <b>2 bản ghi</b> để vẽ đường xu hướng.
+  Hiện mới có {{ chart.labels|length }} bản ghi nên chỉ hiển thị 1 điểm.
+  <a href="{{ url_for('main.record_new') }}">Nhập thêm bản ghi</a> để thấy đường biểu diễn.
+</div>
+{% endif %}
+<div class="row g-3 mt-1">
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h6 class="text-muted">Xu hướng huyết áp</h6><canvas id="bpChart" height="160"></canvas>
+  </div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">
+    <h6 class="text-muted">Đường huyết & BMI</h6><canvas id="gbChart" height="160"></canvas>
+  </div></div></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if latest %}
+<script>
+const C = {{ chart|tojson }};
+const PT = {pointRadius:5, pointHoverRadius:7, tension:.3, spanGaps:true};
+new Chart(document.getElementById('bpChart'), {
+  type:'line',
+  data:{labels:C.labels, datasets:[
+    Object.assign({label:'Tâm thu', data:C.systolic, borderColor:'#dc3545',
+      backgroundColor:'#dc3545'}, PT),
+    Object.assign({label:'Tâm trương', data:C.diastolic, borderColor:'#fd7e14',
+      backgroundColor:'#fd7e14'}, PT)]},
+  options:{responsive:true}
+});
+new Chart(document.getElementById('gbChart'), {
+  type:'line',
+  data:{labels:C.labels, datasets:[
+    Object.assign({label:'Đường huyết', data:C.glucose, borderColor:'#0d6efd',
+      backgroundColor:'#0d6efd', yAxisID:'y'}, PT),
+    Object.assign({label:'BMI', data:C.bmi, borderColor:'#198754',
+      backgroundColor:'#198754', yAxisID:'y1'}, PT)]},
+  options:{responsive:true, scales:{
+    y:{position:'left'}, y1:{position:'right', grid:{drawOnChartArea:false}}}}
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+:root { --brand:#0d6efd; --brand2:#6610f2; }
+body { background:#f4f6fb; }
+.bg-gradient-primary { background:linear-gradient(90deg,var(--brand),var(--brand2)); }
+
+/* ===== Navbar / Menu noi bat ===== */
+.navbar { padding-top:.6rem; padding-bottom:.6rem; }
+.navbar-brand { font-size:1.35rem; letter-spacing:.3px; }
+.main-menu .nav-link {
+  color:rgba(255,255,255,.85) !important;
+  font-weight:600; font-size:1.02rem;
+  padding:.5rem .95rem !important; margin:0 .15rem; border-radius:10px;
+  transition:all .15s ease; display:flex; align-items:center; gap:.4rem;
+}
+.main-menu .nav-link i { font-size:1.1rem; }
+.main-menu .nav-link:hover {
+  color:#fff !important; background:rgba(255,255,255,.18);
+}
+.main-menu .nav-link.active {
+  color:var(--brand) !important; background:#fff; font-weight:700;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.user-chip {
+  color:#fff; background:rgba(255,255,255,.15);
+  padding:.35rem .8rem; border-radius:30px;
+}
+.card { border:none; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.06); }
+.stat-card .display-6 { font-weight:700; }
+.metric-icon { width:44px;height:44px;border-radius:12px;display:flex;
+  align-items:center;justify-content:center;font-size:1.3rem;color:#fff; }
+.risk-bar { height:10px;border-radius:6px;background:#e9ecef;overflow:hidden; }
+.risk-bar > span { display:block;height:100%; }
+.auth-wrap { max-width:430px;margin:6vh auto; }
+.gauge { font-size:2.4rem;font-weight:800; }
+.badge-soft-danger{background:#fde2e2;color:#b02a37;}
+.badge-soft-warning{background:#fff3cd;color:#997404;}
+.badge-soft-info{background:#cff4fc;color:#055160;}
+.badge-soft-success{background:#d1e7dd;color:#0f5132;}
+.table thead { background:#f1f3f9; }
